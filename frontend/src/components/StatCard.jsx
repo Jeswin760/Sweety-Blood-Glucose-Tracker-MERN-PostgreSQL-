@@ -1,0 +1,1 @@
+export default function StatCard({label,value,unit='mg/dL',tone='blue',hint}){return <div className={`stat-card ${tone}`}><div className="stat-top"><span>{label}</span><span className="stat-dot"/></div><div className="stat-value">{value??'—'}{value!==null&&value!==undefined&&unit?<small> {unit}</small>:null}</div>{hint&&<div className="stat-hint">{hint}</div>}</div>}

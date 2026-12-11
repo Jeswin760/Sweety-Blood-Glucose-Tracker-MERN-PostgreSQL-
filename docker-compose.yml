@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: sweety-pgdata
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: SweetyLocal2026
+      POSTGRES_DB: sweety_db
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - sweety_pgdata:/var/lib/postgresql/data
+      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sweety_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: sweety-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      PORT: 5000
+      DATABASE_URL: postgresql://postgres:SweetyLocal2026@127.0.0.1:5432/sweety_db
+      CLIENT_URL: http://localhost:5173
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: sweety-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  sweety_pgdata:
